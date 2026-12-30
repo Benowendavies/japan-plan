@@ -1,4 +1,4 @@
-// Japan Plan. Saves to the shared Claude database when opened there, or to this device when run as an app.
+// APCJ Japan Plan. Saves to the shared Claude database when opened there, or to this device when run as an app.
 {
 const $ = i => document.getElementById(i);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -175,7 +175,7 @@ let downloads = null;
 const snapshot = () => { const o = {}; for (const c of COLLS) for (const { id, ...v } of all(c)) o[c + '/' + id] = v; return o; };
 const planText = () => 'JAPANPLAN1' + JSON.stringify(snapshot());
 async function saveFile() {
-  const filename = 'Japan plan ' + today() + '.json', data = new Blob([planText()], { type: 'application/json' });
+  const filename = 'APCJ Japan plan ' + today() + '.json', data = new Blob([planText()], { type: 'application/json' });
   if (!local) { try { await downloads.save({ filename, data }); toast('Plan file saved'); } catch (e) { console.warn(e); toast('The file wasn\'t saved. You can use "Copy the whole plan" instead.'); } return; }
   const l = document.createElement('a'); l.href = URL.createObjectURL(data); l.download = filename; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 60000);
 }

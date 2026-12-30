@@ -1,4 +1,4 @@
-# Japan Plan
+# APCJ Japan Plan
 
 A day-by-day Japan trip planner that installs on a phone and works offline. Plain HTML, CSS and JavaScript, with no build step.
 
