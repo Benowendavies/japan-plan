@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Japan Plan</title>
+<meta name="claude:search" content="A shared day-by-day travel planner for a spring trip to Japan. People pick a day, then edit activities, times, bookings, food ideas and notes, and add recommended places with links. Looks like a woodblock print with Mount Fuji, a red sun and cherry blossom. Also known as a trip itinerary, travel dashboard or holiday planner.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--PWA-->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Japan Plan">
+<!--/PWA-->
+<meta name="theme-color" content="#f7c3c9">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141a33);--soft:light-dark(#fdecee,#1e2647);--ink:light-dark(#1c2550,#f6e9ea);--dim:light-dark(#5a6186,#b3b6d2);--line:light-dark(#eccfd4,#38426c);--red:light-dark(#c8291c,#ff7c6b);--fill:#c8291c;--deep:#1c2550}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Shippori Mincho",Georgia,serif;font-weight:800;line-height:1.12;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,5vw,36px)}h3{font-size:20px}p{margin:0}
+a{color:var(--red);text-underline-offset:3px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:8px 14px;font-weight:500}
+button.go{background:var(--fill);border-color:var(--fill);color:#fff;font-weight:700}
+input,select,textarea{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:9px 11px}
+textarea{resize:vertical;field-sizing:content;line-height:1.45}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+label{display:block;font-size:14px;color:var(--dim)}label>input,label>select,label>textarea{margin-top:4px;color:var(--ink)}
+.wrap{max-width:1160px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.dim{color:var(--dim)}.sm{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{position:relative;height:clamp(350px,52vw,500px);overflow:hidden;background:#f7c3c9;color:#1c2550}
+.hero>svg.scene{position:absolute;inset:0;width:100%;height:100%}
+.branch{position:absolute;top:0;right:0;width:clamp(150px,30vw,340px)}
+.hero .wrap{position:relative;padding-top:clamp(22px,4vw,44px)}
+.hero h1{font-size:clamp(34px,7vw,60px);max-width:9em;padding-right:min(24vw,120px)}
+.hero p{font-weight:700;margin-top:8px;font-size:clamp(16px,2.4vw,20px)}
+.stats{background:var(--deep);color:#fff}
+.stats .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(14px,4vw,48px);padding-block:14px;align-items:center}
+.stats b{display:block;font:800 clamp(24px,5vw,34px)/1.1 "Shippori Mincho",serif}
+.stats span{font-size:14px;color:#f7c3c9}.stats .nx b{font:700 16px/1.3 "Zen Kaku Gothic New",sans-serif}
+</style>
+<header class="hero">
+<svg class="scene" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7c3c9"/><stop offset="1" stop-color="#ffe9dd"/></linearGradient>
+<linearGradient id="fuji" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4a8c"/><stop offset="1" stop-color="#7f86bd"/></linearGradient>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d62a8"/><stop offset="1" stop-color="#1c2550"/></linearGradient>
+<pattern id="wave" width="60" height="30" patternUnits="userSpaceOnUse"><g fill="none" stroke="#f7c3c9" stroke-opacity=".38" stroke-width="2"><circle cx="30" cy="30" r="28"/><circle cx="30" cy="30" r="19"/><circle cx="30" cy="30" r="10"/><circle cx="0" cy="45" r="28"/><circle cx="60" cy="45" r="28"/></g></pattern>
+<clipPath id="fc"><path id="fp" d="M190 420C380 392 490 300 556 208Q600 196 644 208C710 300 820 392 1010 420Z"/></clipPath>
+</defs>
+<rect width="1200" height="520" fill="url(#sky)"/>
+<circle cx="748" cy="222" r="92" fill="#d8321f"/>
+<path d="M0 392Q160 330 320 372T640 380T930 366T1200 350V430H0Z" fill="#e7a9b9"/>
+<use href="#fp" fill="url(#fuji)"/>
+<g clip-path="url(#fc)"><path d="M612 190C640 290 660 370 700 430H1040V190Z" fill="#1c2550" opacity=".22"/>
+<path d="M480 190H720V290L694 276L676 312L650 280L630 326L604 284L580 318L560 278L536 304L512 280L480 300Z" fill="#fff"/><path d="M612 190H720V290L694 276L676 312L650 280L630 326L622 290Z" fill="#c9cfe9"/></g>
+<path d="M0 404Q120 384 240 402T470 408T760 402T1000 406T1200 392V440H0Z" fill="#2c3a72"/>
+<rect y="418" width="1200" height="102" fill="url(#sea)"/><rect y="418" width="1200" height="102" fill="url(#wave)"/>
+<g fill="#d8321f"><path d="M392 330Q460 344 528 330L524 345Q460 356 396 345Z"/><rect x="404" y="362" width="112" height="9"/><rect x="455" y="350" width="10" height="13"/><path d="M416 348H428L426 456H412ZM492 348H504L508 456H494Z"/></g>
+<path d="M392 330Q460 344 528 330L527 335Q460 348 393 335Z" fill="#1c2550"/><path d="M409 456h20v6h-20zM491 456h20v6h-20z" fill="#1c2550"/>
+</svg>
+<svg class="branch" viewBox="0 0 340 230" aria-hidden="true"><defs><g id="fl"><g fill="#fff"><ellipse id="pt" cy="-13" rx="9" ry="13"/><use href="#pt" transform="rotate(72)"/><use href="#pt" transform="rotate(144)"/><use href="#pt" transform="rotate(216)"/><use href="#pt" transform="rotate(288)"/></g><circle r="5" fill="#d8321f"/></g></defs>
+<path d="M340 28C270 34 220 66 160 76S70 118 44 150M236 56C226 96 200 128 196 170M160 76C130 60 110 58 84 62" fill="none" stroke="#5b3245" stroke-width="7" stroke-linecap="round"/>
+<use href="#fl" x="44" y="150"/><use href="#fl" x="84" y="60"/><use href="#fl" transform="translate(112 108) scale(1.2)"/><use href="#fl" transform="translate(172 70) scale(1.35)"/><use href="#fl" transform="translate(196 172) scale(1.1)"/><use href="#fl" transform="translate(222 108) scale(1.25)"/><use href="#fl" transform="translate(262 42) scale(1.3)"/><use href="#fl" transform="translate(312 64) scale(1.1)"/></svg>
+<div class="wrap"><h1 id="ttl">Japan Plan</h1><p id="dates"></p></div>
+</header>
+<div class="stats"><div class="wrap"><div><b id="s1">–</b><span id="s1l">days to go</span></div><div class="nx"><span>Next to book</span><b id="s2">–</b><span id="s2d"></span></div><div><b id="s3">–</b><span>booked</span></div></div></div>
+
+<style>
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:640px;margin-left:max(0px,calc((100vw - 1160px)/2));padding-inline:8px}
+nav.tabs a{display:grid;place-items:center;min-height:52px;text-decoration:none;color:var(--dim);font-weight:700;border-bottom:3px solid transparent}
+nav.tabs a[aria-current]{color:var(--red);border-color:var(--red)}
+#msg{margin-block:18px;padding:14px 16px;background:var(--soft);border-radius:8px}
+#sync{font-size:14px;color:var(--dim);padding-top:10px;min-height:31px}
+section{padding-block:8px 56px}
+</style>
+<nav class="tabs" aria-label="Sections"><div class="wrap"><a href="#plan">Plan</a><a href="#ideas">Ideas</a><a href="#bookings">Bookings</a><a href="#useful">Useful</a></div></nav>
+<main class="wrap">
+<div id="sync" role="status"></div><div id="msg">Loading the plan…</div>
+
+<style>
+.strip{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 12px;margin-inline:-16px;scroll-snap-type:x proximity}
+.strip button{flex:1 0 58px;scroll-snap-align:center;padding:6px 2px 8px;border:0;background:var(--soft);display:grid;justify-items:center;line-height:1.2;border-bottom:5px solid var(--c)}
+.strip small{font-size:13px;color:var(--dim)}.strip b{font:800 24px/1.15 "Shippori Mincho",serif}
+.strip button[aria-pressed=true]{background:var(--c);color:#fff}.strip button[aria-pressed=true] small{color:#fff}
+.day{display:grid;gap:28px;margin-top:10px}
+.dh{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.seal{flex:none;width:60px;height:60px;border-radius:8px;background:var(--c,var(--fill));color:#fff;display:grid;place-items:center;font:800 22px/1.05 "Shippori Mincho",serif;writing-mode:vertical-rl;letter-spacing:.02em}
+.dh select{font-weight:700;width:auto;min-width:150px}
+.stay{display:flex;flex-wrap:wrap;gap:4px 10px;padding:11px 14px;background:var(--soft);border-radius:8px;margin-bottom:14px}
+.item{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 6px}
+.tick{appearance:none;width:30px;height:30px;min-height:30px;padding:0;margin:7px;border:2px solid var(--dim);border-radius:50%;cursor:pointer}
+.tick:checked{background:var(--fill) radial-gradient(circle,#fff 0 4px,transparent 5px);border-color:var(--fill)}
+.item .t{display:grid;grid-template-columns:minmax(0,1fr) 138px;gap:8px;align-items:start}
+.item .t textarea{border-color:transparent;font-weight:700;padding-left:6px;resize:none;overflow:hidden}
+.item .t textarea:hover,.item .t textarea:focus{border-color:var(--line)}
+.item.done .t textarea{color:var(--dim);text-decoration:line-through}
+.item details{grid-column:2}.item summary{cursor:pointer;min-height:36px;padding:6px;font-size:14px;color:var(--dim)}
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;padding:6px 6px 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;grid-column:1/-1}
+.two{display:grid;gap:14px;margin-top:20px}
+.tips{background:var(--soft);border-radius:8px;padding:16px 18px;margin-bottom:22px}.tips ul{margin:8px 0 0;padding-left:20px}.tips li+li{margin-top:8px}
+.ideas>div{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center}
+.ideas p{font-size:15px}.ideas .act{grid-row:1/4;grid-column:2}
+.went{color:var(--red);font-weight:700;font-size:14px}
+@media(min-width:900px){.day{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:44px}.two{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.item .t{grid-template-columns:minmax(0,1fr)}.item .t input{width:138px;margin-left:6px}}
+</style>
+<section id="plan" hidden><div class="strip" id="strip" aria-label="Choose a day"></div><div id="day"></div></section>
+
+<style>
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.chips button[aria-pressed=true]{background:var(--c,var(--deep));border-color:transparent;color:#fff}
+.igrid{display:grid;gap:0 44px}.igrid h3{margin:26px 0 10px}.act select{width:132px}
+.book{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px}
+.book.done>div>textarea{color:var(--dim);text-decoration:line-through}.book>div>textarea{font-weight:700;border-color:transparent;padding-left:6px;resize:none}
+.f3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;padding:4px 6px}
+.card{background:var(--soft);border-radius:8px;padding:16px;margin-top:12px}
+.cards{display:grid;gap:0 16px}
+.late{color:var(--red);font-weight:700}
+h2.s{margin:36px 0 6px}
+@media(min-width:900px){.igrid,.cards{grid-template-columns:1fr 1fr}}
+</style>
+<section id="ideas" hidden><h2 class="s">Places worth your time</h2><p class="dim">Ben and Ceri picks are places they went to in 2024. Add any of them to a day and they'll appear in the plan.</p><div class="chips" id="cf"></div><div class="igrid" id="ig"></div></section>
+<section id="bookings" hidden><h2 class="s">Still to book</h2><p class="dim">Dates are suggested deadlines you can change. Tick each one off as it's done.</p><div id="bl"></div><h2 class="s">Where you're staying</h2><div class="cards" id="sl"></div><h2 class="s">Flights</h2><div class="cards" id="fl2"></div></section>
+
+<style>.ph{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 32px}.ph div{border-top:1px solid var(--line);padding:10px 0}.ph b{font:800 20px/1.3 "Shippori Mincho",serif;display:block}
+.sos{background:var(--fill);color:#fff;border-radius:8px;padding:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;margin-top:22px}.sos b{display:block;font:800 30px/1.1 "Shippori Mincho",serif}.sos a{color:#fff}
+.ul li{margin:9px 0}.ul{padding-left:20px}</style>
+<section id="useful" hidden>
+<div class="sos"><div><b>110</b>Police</div><div><b>119</b>Ambulance and fire</div><div><b style="font-size:22px">050 3816 2787</b>Japan Visitor Hotline, in English, any time</div></div>
+<h2 class="s">Handy phrases</h2><div class="ph" id="ph"></div>
+<h2 class="s">Before you go</h2><ul class="ul" id="ul1"></ul>
+<h2 class="s">While you're there</h2><ul class="ul" id="ul2"></ul>
+<h2 class="s">Back up or move the plan</h2><p class="dim" id="bkp"></p>
+<div class="row" style="margin-top:12px"><button data-a="copyall">Copy the whole plan</button></div>
+<div id="imp" hidden style="margin-top:16px"><label for="imptext">Paste a copied plan here</label><textarea id="imptext" rows="3"></textarea><div class="row" style="margin-top:8px"><button class="go" data-a="import">Load this plan</button></div></div>
+</section>
+</main>
+<style>#toast{position:fixed;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom,0px));margin:auto;max-width:460px;background:var(--deep);color:#fff;border:1px solid #f7c3c9;border-radius:8px;padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:9}#toast button{background:none;border-color:#f7c3c9;color:#fff}</style>
+<div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
+<script src="ideas.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
