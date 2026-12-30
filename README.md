@@ -16,4 +16,4 @@ Open the site on your phone, then:
 - `index.html` layout and styling
 - `app.js` editing, saving and rendering
 - `ideas.js` recommendations, phrases and links
-- `sw.js` offline copy. Change the version on its first line when you release an update.
+- `sw.js` offline copy. Change the version on its first line, and the `?v=` numbers in `index.html`, when you release an update.

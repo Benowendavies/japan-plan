@@ -233,7 +233,7 @@ document.addEventListener('click', e => {
   })[a]?.();
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) Object.keys(pend).forEach(flush); });
-addEventListener('hashchange', show);
+addEventListener('hashchange', () => { show(); fromLink(); });
 
 /* ---------- start ---------- */
 $('ph').innerHTML = PHRASES.map(p => `<div><b lang="ja">${p[0]}</b>${esc(p[1])}<br><span class="dim">${esc(p[2])}</span></div>`).join('');
@@ -244,7 +244,8 @@ function begin(s) {
   COLLS.forEach(c => store.watch(c, r => { D[c] = r; got.add(c); if (got.size === COLLS.length) { if (days().length) render(); else empty(); } }, e => { console.warn(e); $('msg').textContent = 'The plan couldn\'t be loaded. Sign in to Claude with the email address you were invited on, then open this page again.'; }));
 }
 const empty = () => { $('msg').innerHTML = local ? '<b>No plan on this phone yet.</b><form id="codeform" style="margin-top:10px;max-width:420px"><label for="code">Passcode</label><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX"><p id="codemsg" class="sm" role="status" style="min-height:24px;margin-top:4px"></p><button class="go">Open the plan</button></form><p class="sm dim" style="margin-top:14px">Have a newer plan file? <button data-a="pick" style="margin-left:4px">Upload plan file</button></p>' : 'This plan is empty.'; show(); };
-const goLocal = () => { local = true; $('imp').hidden = $('up').hidden = $('dl').hidden = false; $('bkp').textContent = 'This app keeps its own copy on this phone, so it works with no signal. Changes here are not sent to the shared plan. Uploading a plan file replaces what\'s here, and you can undo it straight afterwards.'; begin(localStore()); const m = /^#open-(.+)/.exec(location.hash); if (m) days().length ? location.hash = 'plan' : unlock(decodeURIComponent(m[1])); };
+const goLocal = () => { local = true; $('imp').hidden = $('up').hidden = $('dl').hidden = false; $('bkp').textContent = 'This app keeps its own copy on this phone, so it works with no signal. Changes here are not sent to the shared plan. Uploading a plan file replaces what\'s here, and you can undo it straight afterwards.'; begin(localStore()); fromLink(); };
+const fromLink = () => { const m = local && /^#open-(.+)/.exec(location.hash); if (m) days().length ? location.hash = 'plan' : unlock(decodeURIComponent(m[1])); };
 const boot = d => {
   if (d?.sel) sel = d.sel; Object.assign(pend, d?.pend || {});
   if (!window.claude?.use) return goLocal();
