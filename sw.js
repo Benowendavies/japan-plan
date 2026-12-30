@@ -1,4 +1,4 @@
-const V = 'japan-plan-5', FILES = ['./', 'index.html', 'app.js', 'ideas.js', 'plan.lock', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+const V = 'japan-plan-6', FILES = ['./', 'index.html', 'app.js', 'config.js', 'sync.js', 'ideas.js', 'plan.lock', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('japan-plan-') && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 // Fresh copy first, saved copy when there is no signal.
