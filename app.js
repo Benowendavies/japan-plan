@@ -170,6 +170,25 @@ function dayText(d) {
   return [long(d) + ' – ' + x.city, ...itemsOn(d).map(i => '• ' + (i.time ? i.time + ' ' : '') + i.title + (i.ref ? ' (ref ' + i.ref + ')' : '')), x.food && 'Food: ' + x.food, x.notes && 'Notes: ' + x.notes, s && 'Staying: ' + s.title].filter(Boolean).join('\n');
 }
 
+/* ---------- moving a plan between devices ---------- */
+let downloads = null;
+const snapshot = () => { const o = {}; for (const c of COLLS) for (const { id, ...v } of all(c)) o[c + '/' + id] = v; return o; };
+const planText = () => 'JAPANPLAN1' + JSON.stringify(snapshot());
+async function saveFile() {
+  const filename = 'Japan plan ' + today() + '.json', data = new Blob([planText()], { type: 'application/json' });
+  if (!local) { try { await downloads.save({ filename, data }); toast('Plan file saved'); } catch (e) { console.warn(e); toast('The file wasn\'t saved. You can use "Copy the whole plan" instead.'); } return; }
+  const l = document.createElement('a'); l.href = URL.createObjectURL(data); l.download = filename; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 60000);
+}
+function loadPlan(text) { // the app only: the shared plan is never overwritten from a file
+  let o; try {
+    o = JSON.parse(text.trim().replace(/^\uFEFF?JAPANPLAN1/, ''));
+    if (!Object.keys(o).some(k => k.startsWith('days/')) || Object.entries(o).some(([k, v]) => !/^[a-z]+\/[\w-]+$/.test(k) || !COLLS.includes(k.split('/')[0]) || !v || typeof v !== 'object')) throw 0;
+  } catch { toast('That isn\'t a plan file. On the shared planner, open Useful and use "Save plan file".'); return false; }
+  const before = snapshot();
+  const load = x => { for (const k in pend) { clearTimeout(timers[k]); delete pend[k]; } store.replace(x); sel = null; COLLS.forEach(c => store.watch(c, r => D[c] = r)); days().length ? render(true) : empty(); };
+  load(o); location.hash = 'plan'; toast('Plan loaded', Object.keys(before).length ? () => load(before) : null); return true;
+}
+
 /* ---------- events ---------- */
 document.addEventListener('input', e => {
   const t = e.target, { p, f } = t.dataset; if (!p) return;
@@ -178,8 +197,9 @@ document.addEventListener('input', e => {
   if (t.tagName === 'SELECT') { save(p, f === 'day' ? { day: t.value, order: lastOrder(t.value) } : { [f]: t.value }); if (f === 'day') toast('Moved to ' + short(t.value)); render(true); return; }
   save(p, { [f]: t.value }); dirty = true;
 });
-document.addEventListener('change', e => {
-  const t = e.target; if (t.dataset.idea && t.value) addIdea(+t.dataset.idea, t.value);
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.id === 'impfile') { const f = t.files[0]; if (f) { if (f.size > 5e6) toast('That file is too big to be a plan.'); else loadPlan(await f.text().catch(() => '')); } t.value = ''; return; } if (t.dataset.idea && t.value) addIdea(+t.dataset.idea, t.value);
   if (t.dataset.f === 'time' && t.dataset.p?.startsWith('items/')) placeByTime(t.dataset.p.slice(6));
 });
 document.addEventListener('focusout', e => { const p = e.target.dataset?.p; if (p && pend[p]) flush(p); setTimeout(() => dirty && render(), 300); });
@@ -194,13 +214,8 @@ document.addEventListener('click', e => {
     idea() { addIdea(+b.dataset.k, sel); }, city() { city = b.dataset.c; renderIdeas(); },
     up() { step(p.slice(6), -1); }, down() { step(p.slice(6), 1); }, del() { remove(p, one(p).title || 'Entry'); },
     copyday() { copy(dayText(sel), 'Copied. Paste it into a message.'); },
-    copyall() { const o = {}; for (const c of COLLS) for (const { id, ...v } of all(c)) o[c + '/' + id] = v; copy('JAPANPLAN1' + JSON.stringify(o), 'Whole plan copied'); },
-    import() {
-      let o; try { o = JSON.parse($('imptext').value.trim().replace(/^JAPANPLAN1/, '')); if (!Object.keys(o).some(k => k.startsWith('days/')) || Object.entries(o).some(([k, v]) => !/^[a-z]+\/[\w-]+$/.test(k) || !v || typeof v !== 'object')) throw 0; } catch { return toast('That doesn\'t look like a copied plan. Copy it again and paste all of it.'); }
-      const before = {}; for (const c of COLLS) for (const { id, ...v } of all(c)) before[c + '/' + id] = v;
-      const load = x => { for (const k in pend) { clearTimeout(timers[k]); delete pend[k]; } store.replace(x); sel = null; COLLS.forEach(c => store.watch(c, r => D[c] = r)); render(true); };
-      load(o); $('imptext').value = ''; location.hash = 'plan'; toast('Plan loaded', Object.keys(before).length ? () => load(before) : null);
-    }
+    copyall() { copy(planText(), 'Whole plan copied'); },
+    pick() { $('impfile').click(); }, savefile() { saveFile(); }, import() { if (loadPlan($('imptext').value)) $('imptext').value = ''; }
   })[a]?.();
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) Object.keys(pend).forEach(flush); });
@@ -214,12 +229,13 @@ function begin(s) {
   store = s; say(local ? '' : 'Up to date');
   COLLS.forEach(c => store.watch(c, r => { D[c] = r; got.add(c); if (got.size === COLLS.length) { if (days().length) render(); else empty(); } }, e => { console.warn(e); $('msg').textContent = 'The plan couldn\'t be loaded. Sign in to Claude with the email address you were invited on, then open this page again.'; }));
 }
-const empty = () => { $('msg').innerHTML = local ? '<b>No plan on this phone yet.</b><br>Open the shared plan, go to Useful and tap "Copy the whole plan". Then come back here, open <a href="#useful">Useful</a> and paste it in.' : 'This plan is empty.'; show(); };
-const goLocal = () => { local = true; $('imp').hidden = false; $('bkp').textContent = 'This app keeps its own copy on this phone, so it works with no signal. Changes here are not sent to the shared plan. To refresh it, copy the shared plan and paste it below.'; begin(localStore()); };
+const empty = () => { $('msg').innerHTML = local ? '<b>No plan on this phone yet.</b><br>On the shared planner, open Useful and tap "Save plan file". Then upload that file here.<div class="row" style="margin-top:12px"><button class="go" data-a="pick">Upload plan file</button></div><p class="sm dim" style="margin-top:10px">Copied the plan as text instead? <a href="#useful">Paste it in Useful</a>.</p>' : 'This plan is empty.'; show(); };
+const goLocal = () => { local = true; $('imp').hidden = $('up').hidden = $('dl').hidden = false; $('bkp').textContent = 'This app keeps its own copy on this phone, so it works with no signal. Changes here are not sent to the shared plan. Uploading a plan file replaces what\'s here, and you can undo it straight afterwards.'; begin(localStore()); };
 const boot = d => {
   if (d?.sel) sel = d.sel; Object.assign(pend, d?.pend || {});
   if (!window.claude?.use) return goLocal();
-  $('bkp').textContent = 'Copies everything as text. Keep it as a backup, or paste it into the phone app to carry the plan offline.';
+  $('bkp').textContent = 'Save the plan as a file, then upload it in the phone app to carry it offline. You can also copy it as text and paste it in.';
+  window.claude.use('downloads').then(d => { downloads = d; $('dl').hidden = !d; }).catch(() => {});
   const slow = setTimeout(() => { if (!store) $('msg').textContent = 'Still waiting for the shared plan. Make sure you\'re signed in to Claude with the email address you were invited on.'; }, 10000);
   window.claude.use('db').then(db => { clearTimeout(slow); if (db) { begin(dbStore(db)); Object.keys(pend).forEach(p => flush(p)); } else $('msg').textContent = 'Sign in to Claude with the email address you were invited on to see and edit the plan.'; });
 };

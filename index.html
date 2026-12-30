@@ -140,8 +140,9 @@ h2.s{margin:36px 0 6px}
 <h2 class="s">Before you go</h2><ul class="ul" id="ul1"></ul>
 <h2 class="s">While you're there</h2><ul class="ul" id="ul2"></ul>
 <h2 class="s">Back up or move the plan</h2><p class="dim" id="bkp"></p>
-<div class="row" style="margin-top:12px"><button data-a="copyall">Copy the whole plan</button></div>
-<div id="imp" hidden style="margin-top:16px"><label for="imptext">Paste a copied plan here</label><textarea id="imptext" rows="3"></textarea><div class="row" style="margin-top:8px"><button class="go" data-a="import">Load this plan</button></div></div>
+<div class="row" style="margin-top:12px"><button class="go" data-a="pick" id="up" hidden>Upload plan file</button><button data-a="savefile" id="dl" hidden>Save plan file</button><button data-a="copyall">Copy the whole plan</button></div>
+<input type="file" id="impfile" aria-label="Plan file" hidden>
+<div id="imp" hidden style="margin-top:16px"><label for="imptext">Or paste a copied plan here</label><textarea id="imptext" rows="3"></textarea><div class="row" style="margin-top:8px"><button class="go" data-a="import">Load this plan</button></div></div>
 </section>
 </main>
 <style>#toast{position:fixed;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom,0px));margin:auto;max-width:460px;background:var(--deep);color:#fff;border:1px solid #f7c3c9;border-radius:8px;padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:9}#toast button{background:none;border-color:#f7c3c9;color:#fff}</style>
