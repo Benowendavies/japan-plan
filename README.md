@@ -2,7 +2,7 @@
 
 A day-by-day Japan trip planner that installs on a phone and works offline. Plain HTML, CSS and JavaScript, with no build step.
 
-The repository holds no trip details. The plan is stored on the device, and is loaded by uploading a saved plan file, or pasting a copied plan.
+The repository holds no readable trip details. `plan.lock` is a plan encrypted with a passcode, which is not stored here. The plan is stored on the device, and is loaded by uploading a saved plan file, or pasting a copied plan.
 
 ## Install
 

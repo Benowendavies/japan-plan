@@ -179,6 +179,19 @@ async function saveFile() {
   if (!local) { try { await downloads.save({ filename, data }); toast('Plan file saved'); } catch (e) { console.warn(e); toast('The file wasn\'t saved. You can use "Copy the whole plan" instead.'); } return; }
   const l = document.createElement('a'); l.href = URL.createObjectURL(data); l.download = filename; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 60000);
 }
+// plan.lock is the plan encrypted with a passcode (AES-GCM, key from PBKDF2). It is unreadable without it.
+async function unlock(code) {
+  const say2 = t => { const s = $('codemsg'); s ? s.textContent = t : toast(t); };
+  const raw = code.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!raw) return say2('Type the passcode you were sent.');
+  say2('Opening…'); let box;
+  try { const q = await fetch('plan.lock'); if (!q.ok) throw 0; box = await q.json(); } catch { return say2('The plan couldn\'t be downloaded. Check your signal and try again.'); }
+  try {
+    const un = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), k = await crypto.subtle.importKey('raw', new TextEncoder().encode(raw), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: un(box.salt), iterations: 600000 }, k, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const text = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: un(box.iv) }, key, un(box.data)));
+    loadPlan(text);
+  } catch { say2('That passcode didn\'t work. Check it and try again.'); }
+}
 function loadPlan(text) { // the app only: the shared plan is never overwritten from a file
   let o; try {
     o = JSON.parse(text.trim().replace(/^\uFEFF?JAPANPLAN1/, ''));
@@ -202,6 +215,7 @@ document.addEventListener('change', async e => {
   if (t.id === 'impfile') { const f = t.files[0]; if (f) { if (f.size > 5e6) toast('That file is too big to be a plan.'); else loadPlan(await f.text().catch(() => '')); } t.value = ''; return; } if (t.dataset.idea && t.value) addIdea(+t.dataset.idea, t.value);
   if (t.dataset.f === 'time' && t.dataset.p?.startsWith('items/')) placeByTime(t.dataset.p.slice(6));
 });
+document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'codeform') unlock($('code').value); });
 document.addEventListener('focusout', e => { const p = e.target.dataset?.p; if (p && pend[p]) flush(p); setTimeout(() => dirty && render(), 300); });
 document.addEventListener('toggle', e => { const k = e.target.dataset?.k; if (k) open[e.target.open ? 'add' : 'delete'](k); }, true);
 document.addEventListener('click', e => {
@@ -229,8 +243,8 @@ function begin(s) {
   store = s; say(local ? '' : 'Up to date');
   COLLS.forEach(c => store.watch(c, r => { D[c] = r; got.add(c); if (got.size === COLLS.length) { if (days().length) render(); else empty(); } }, e => { console.warn(e); $('msg').textContent = 'The plan couldn\'t be loaded. Sign in to Claude with the email address you were invited on, then open this page again.'; }));
 }
-const empty = () => { $('msg').innerHTML = local ? '<b>No plan on this phone yet.</b><br>On the shared planner, open Useful and tap "Save plan file". Then upload that file here.<div class="row" style="margin-top:12px"><button class="go" data-a="pick">Upload plan file</button></div><p class="sm dim" style="margin-top:10px">Copied the plan as text instead? <a href="#useful">Paste it in Useful</a>.</p>' : 'This plan is empty.'; show(); };
-const goLocal = () => { local = true; $('imp').hidden = $('up').hidden = $('dl').hidden = false; $('bkp').textContent = 'This app keeps its own copy on this phone, so it works with no signal. Changes here are not sent to the shared plan. Uploading a plan file replaces what\'s here, and you can undo it straight afterwards.'; begin(localStore()); };
+const empty = () => { $('msg').innerHTML = local ? '<b>No plan on this phone yet.</b><form id="codeform" style="margin-top:10px;max-width:420px"><label for="code">Passcode</label><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX"><p id="codemsg" class="sm" role="status" style="min-height:24px;margin-top:4px"></p><button class="go">Open the plan</button></form><p class="sm dim" style="margin-top:14px">Have a newer plan file? <button data-a="pick" style="margin-left:4px">Upload plan file</button></p>' : 'This plan is empty.'; show(); };
+const goLocal = () => { local = true; $('imp').hidden = $('up').hidden = $('dl').hidden = false; $('bkp').textContent = 'This app keeps its own copy on this phone, so it works with no signal. Changes here are not sent to the shared plan. Uploading a plan file replaces what\'s here, and you can undo it straight afterwards.'; begin(localStore()); const m = /^#open-(.+)/.exec(location.hash); if (m) days().length ? location.hash = 'plan' : unlock(decodeURIComponent(m[1])); };
 const boot = d => {
   if (d?.sel) sel = d.sel; Object.assign(pend, d?.pend || {});
   if (!window.claude?.use) return goLocal();
